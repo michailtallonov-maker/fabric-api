@@ -1,4 +1,4 @@
-# Ore Vein Miner (Fabric, Minecraft 26.2 и 26.3, клиентский)
+# Ore Vein Miner (Fabric, Minecraft 26.2, 26.3 и 26.4, клиентский)
 
 Ломаешь один блок руды киркой — мод сам докапывает всю соединённую жилу.
 
@@ -13,8 +13,8 @@
 - Клавиша **V** — включить/выключить (меняется в Настройки → Управление → Ore Vein Miner).
 
 ## Установка
-1. Fabric Loader + Fabric API для своей версии (26.2 или 26.3).
-2. Положить jar своей версии (`ore-vein-miner-1.0.0+26.2.jar` или `ore-vein-miner-1.0.0+26.3.jar`) в `.minecraft/mods`.
+1. Fabric Loader + Fabric API для своей версии (26.2, 26.3 или 26.4).
+2. Положить jar своей версии (`ore-vein-miner-1.0.0+26.2.jar`, `ore-vein-miner-1.0.0+26.3.jar` или `ore-vein-miner-1.0.0+26.4.jar`) в `.minecraft/mods`.
 
 ## Сборка
 Нужна Java 25: `./gradlew build`, jar появится в `build/libs/`.

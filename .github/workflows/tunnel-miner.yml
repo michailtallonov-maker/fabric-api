@@ -21,6 +21,8 @@ jobs:
             fabric_api: '0.161.0+26.2'
           - minecraft: '26.3'
             fabric_api: '0.163.0+26.3'
+          - minecraft: '26.4'
+            fabric_api: '0.169.4+26.4'
     defaults:
       run:
         working-directory: tunnel-miner
@@ -40,8 +42,8 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: tunnel-miner-latest
-          name: Tunnel Miner (Minecraft 26.2 / 26.3)
-          body: Client-side 3x3 tunnel mining mod for Fabric, Minecraft 26.2 and 26.3. Pick the jar matching your Minecraft version and put it into .minecraft/mods together with Fabric API.
+          name: Tunnel Miner (Minecraft 26.2 / 26.3 / 26.4)
+          body: Client-side 3x3 tunnel mining mod for Fabric, Minecraft 26.2, 26.3 and 26.4. Pick the jar matching your Minecraft version and put it into .minecraft/mods together with Fabric API.
           target_commitish: ${{ github.sha }}
           files: tunnel-miner/build/libs/tunnel-miner-*.jar
           overwrite_files: true
