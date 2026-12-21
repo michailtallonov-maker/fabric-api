@@ -34,18 +34,25 @@ jobs:
           distribution: 'microsoft'
           java-version: '25'
       - uses: actions/checkout@v6
-      - name: Resolve Fabric API version
-        id: fabric_api
+      # For entries without pinned versions, pick the newest Fabric API for this Minecraft version
+      # and the newest stable Loom and Fabric Loader.
+      - name: Resolve versions
+        id: versions
         run: |
+          maven=https://maven.fabricmc.net/net/fabricmc
+          latest() { curl -fsSL "$maven/$1/maven-metadata.xml" | grep -oE "<version>$2</version>" | sed -E 's#</?version>##g' | sort -V | tail -1; }
+          extra=""
           v='${{ matrix.fabric_api }}'
           if [ -z "$v" ]; then
-            v=$(curl -fsSL https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml \
-              | grep -oE '<version>[^<]*\+${{ matrix.minecraft }}</version>' | sed -E 's#</?version>##g' | sort -V | tail -1)
+            v=$(latest fabric-api/fabric-api '[^<]*\+${{ matrix.minecraft }}')
+            loom=$(latest fabric-loom '[0-9]+\.[0-9]+\.[0-9]+')
+            loader=$(latest fabric-loader '[0-9]+\.[0-9]+\.[0-9]+')
+            extra="-Ploom_version=$loom -Ploader_version=$loader"
           fi
           if [ -z "$v" ]; then echo "::error::No Fabric API release found for Minecraft ${{ matrix.minecraft }}"; exit 1; fi
-          echo "Using Fabric API $v"
-          echo "version=$v" >> "$GITHUB_OUTPUT"
-      - run: chmod +x gradlew && ./gradlew build --stacktrace -Pminecraft_version=${{ matrix.minecraft }} -Pfabric_api_version=${{ steps.fabric_api.outputs.version }}
+          echo "Using Fabric API $v $extra"
+          echo "args=-Pminecraft_version=${{ matrix.minecraft }} -Pfabric_api_version=$v $extra" >> "$GITHUB_OUTPUT"
+      - run: chmod +x gradlew && ./gradlew build --stacktrace ${{ steps.versions.outputs.args }}
       - uses: actions/upload-artifact@v7
         with:
           name: goodfooding-${{ matrix.minecraft }}
