@@ -39,11 +39,11 @@ jobs:
           name: ore-vein-miner-${{ matrix.minecraft }}
           path: ore-vein-miner/build/libs/
       # Publish the jar as a release so it can be downloaded by a direct link.
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ore-vein-miner-latest
-          name: Ore Vein Miner (Minecraft 26.2 / 26.3 / 26.4)
-          body: Client-side vein mining mod for Fabric, Minecraft 26.2, 26.3 and 26.4. Pick the jar matching your Minecraft version and put it into .minecraft/mods together with Fabric API.
-          target_commitish: ${{ github.sha }}
-          files: ore-vein-miner/build/libs/ore-vein-miner-*.jar
-          overwrite_files: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ore-vein-miner-latest
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --title "Ore Vein Miner (Minecraft 26.2 / 26.3 / 26.4)" --notes "Client-side vein mining mod for Fabric, Minecraft 26.2, 26.3 and 26.4. Pick the jar matching your Minecraft version and put it into .minecraft/mods together with Fabric API."
+          gh release edit "$TAG" --title "Ore Vein Miner (Minecraft 26.2 / 26.3 / 26.4)" --notes "Client-side vein mining mod for Fabric, Minecraft 26.2, 26.3 and 26.4. Pick the jar matching your Minecraft version and put it into .minecraft/mods together with Fabric API."
+          gh release upload "$TAG" build/libs/ore-vein-miner-*.jar --clobber

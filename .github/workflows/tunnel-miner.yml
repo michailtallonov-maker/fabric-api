@@ -39,11 +39,11 @@ jobs:
           name: tunnel-miner-${{ matrix.minecraft }}
           path: tunnel-miner/build/libs/
       # Publish the jar as a release so it can be downloaded by a direct link.
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: tunnel-miner-latest
-          name: Tunnel Miner (Minecraft 26.2 / 26.3 / 26.4)
-          body: Client-side 3x3 tunnel mining mod for Fabric, Minecraft 26.2, 26.3 and 26.4. Pick the jar matching your Minecraft version and put it into .minecraft/mods together with Fabric API.
-          target_commitish: ${{ github.sha }}
-          files: tunnel-miner/build/libs/tunnel-miner-*.jar
-          overwrite_files: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: tunnel-miner-latest
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --title "Tunnel Miner (Minecraft 26.2 / 26.3 / 26.4)" --notes "Client-side 3x3 tunnel mining mod for Fabric, Minecraft 26.2, 26.3 and 26.4. Pick the jar matching your Minecraft version and put it into .minecraft/mods together with Fabric API."
+          gh release edit "$TAG" --title "Tunnel Miner (Minecraft 26.2 / 26.3 / 26.4)" --notes "Client-side 3x3 tunnel mining mod for Fabric, Minecraft 26.2, 26.3 and 26.4. Pick the jar matching your Minecraft version and put it into .minecraft/mods together with Fabric API."
+          gh release upload "$TAG" build/libs/tunnel-miner-*.jar --clobber
