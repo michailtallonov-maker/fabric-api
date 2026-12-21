@@ -22,6 +22,9 @@ jobs:
             fabric_api: '0.161.0+26.2'
           - minecraft: '26.3'
             fabric_api: '0.163.0+26.3'
+          # Empty means: use the newest Fabric API published for this Minecraft version.
+          - minecraft: '26.4'
+            fabric_api: ''
     defaults:
       run:
         working-directory: goodfooding
@@ -31,7 +34,18 @@ jobs:
           distribution: 'microsoft'
           java-version: '25'
       - uses: actions/checkout@v6
-      - run: chmod +x gradlew && ./gradlew build --stacktrace -Pminecraft_version=${{ matrix.minecraft }} -Pfabric_api_version=${{ matrix.fabric_api }}
+      - name: Resolve Fabric API version
+        id: fabric_api
+        run: |
+          v='${{ matrix.fabric_api }}'
+          if [ -z "$v" ]; then
+            v=$(curl -fsSL https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml \
+              | grep -oE '<version>[^<]*\+${{ matrix.minecraft }}</version>' | sed -E 's#</?version>##g' | sort -V | tail -1)
+          fi
+          if [ -z "$v" ]; then echo "::error::No Fabric API release found for Minecraft ${{ matrix.minecraft }}"; exit 1; fi
+          echo "Using Fabric API $v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - run: chmod +x gradlew && ./gradlew build --stacktrace -Pminecraft_version=${{ matrix.minecraft }} -Pfabric_api_version=${{ steps.fabric_api.outputs.version }}
       - uses: actions/upload-artifact@v7
         with:
           name: goodfooding-${{ matrix.minecraft }}
@@ -40,8 +54,8 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: goodfooding-latest
-          name: Goodfooding (Minecraft 26.2 / 26.3)
-          body: Client-side Goodfooding mod for Fabric, Minecraft 26.2 and 26.3. Pick the jar matching your Minecraft version and put it into .minecraft/mods together with Fabric API.
+          name: Goodfooding (Minecraft 26.2 / 26.3 / 26.4)
+          body: Client-side Goodfooding mod for Fabric, Minecraft 26.2, 26.3 and 26.4. Pick the jar matching your Minecraft version and put it into .minecraft/mods together with Fabric API.
           target_commitish: ${{ github.sha }}
           files: goodfooding/build/libs/goodfooding-*+*.jar
           overwrite_files: true
