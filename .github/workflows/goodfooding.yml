@@ -22,9 +22,11 @@ jobs:
             fabric_api: '0.161.0+26.2'
           - minecraft: '26.3'
             fabric_api: '0.163.0+26.3'
-          # Empty means: use the newest Fabric API published for this Minecraft version.
+          # 26.4 needs a newer Loom and Fabric Loader than the defaults in gradle.properties.
           - minecraft: '26.4'
-            fabric_api: ''
+            fabric_api: '0.169.4+26.4'
+            loom: '1.20.2'
+            loader: '0.20.1'
     defaults:
       run:
         working-directory: goodfooding
@@ -34,25 +36,11 @@ jobs:
           distribution: 'microsoft'
           java-version: '25'
       - uses: actions/checkout@v6
-      # For entries without pinned versions, pick the newest Fabric API for this Minecraft version
-      # and the newest stable Loom and Fabric Loader.
-      - name: Resolve versions
-        id: versions
-        run: |
-          maven=https://maven.fabricmc.net/net/fabricmc
-          latest() { curl -fsSL "$maven/$1/maven-metadata.xml" | grep -oE "<version>$2</version>" | sed -E 's#</?version>##g' | sort -V | tail -1; }
-          extra=""
-          v='${{ matrix.fabric_api }}'
-          if [ -z "$v" ]; then
-            v=$(latest fabric-api/fabric-api '[^<]*\+${{ matrix.minecraft }}')
-            loom=$(latest fabric-loom '[0-9]+\.[0-9]+\.[0-9]+')
-            loader=$(latest fabric-loader '[0-9]+\.[0-9]+\.[0-9]+')
-            extra="-Ploom_version=$loom -Ploader_version=$loader"
-          fi
-          if [ -z "$v" ]; then echo "::error::No Fabric API release found for Minecraft ${{ matrix.minecraft }}"; exit 1; fi
-          echo "Using Fabric API $v $extra"
-          echo "args=-Pminecraft_version=${{ matrix.minecraft }} -Pfabric_api_version=$v $extra" >> "$GITHUB_OUTPUT"
-      - run: chmod +x gradlew && ./gradlew build --stacktrace ${{ steps.versions.outputs.args }}
+      - run: >-
+          chmod +x gradlew && ./gradlew build --stacktrace
+          -Pminecraft_version=${{ matrix.minecraft }} -Pfabric_api_version=${{ matrix.fabric_api }}
+          ${{ matrix.loom && format('-Ploom_version={0}', matrix.loom) || '' }}
+          ${{ matrix.loader && format('-Ploader_version={0}', matrix.loader) || '' }}
       - uses: actions/upload-artifact@v7
         with:
           name: goodfooding-${{ matrix.minecraft }}
