@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "bluecheese",
+	"version": "${version}",
+	"name": "Blue Cheese",
+	"description": "Client-side mining helpers: mine a whole ore vein at once (V) and dig 3x3 tunnels (B). Works in singleplayer and on servers.",
+	"authors": [
+		"michailtallonov-maker"
+	],
+	"license": "CC0-1.0",
+	"icon": "assets/bluecheese/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.bluecheese.BlueCheese"
+		]
+	},
+	"mixins": [
+		"bluecheese.mixins.json"
+	],
+	"breaks": {
+		"oreveinminer": "*",
+		"tunnelminer": "*"
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

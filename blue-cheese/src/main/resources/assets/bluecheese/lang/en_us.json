@@ -1,0 +1,11 @@
+{
+	"key.category.bluecheese.main": "Blue Cheese",
+	"key.oreveinminer.toggle": "Toggle vein mining",
+	"key.tunnelminer.toggle": "Toggle 3x3 tunnel mining",
+	"oreveinminer.enabled": "Vein mining: ON",
+	"oreveinminer.disabled": "Vein mining: OFF",
+	"oreveinminer.tool_low": "Vein mining stopped: pickaxe is about to break",
+	"tunnelminer.enabled": "3x3 tunnel: ON",
+	"tunnelminer.disabled": "3x3 tunnel: OFF",
+	"tunnelminer.tool_low": "3x3 tunnel stopped: pickaxe is about to break"
+}
